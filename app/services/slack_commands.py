@@ -28,7 +28,7 @@ _APPROVALS_PERIODS = ("today", "yesterday", "last-week", "last-month")
 _APPROVALS_ANALYSIS_REPORTS = ("weekly", "monthly")
 _SALES_REPORTS = ("daily", "monthly")
 _SALES_ANALYSIS_REPORTS = ("weekly", "monthly")
-_SKOOLS_REPORTS = ("daily", "monthly")
+_SKOOLS_REPORTS = ("monthly",)
 _GOLD_REPORTS = ("monthly",)
 
 _APPROVALS_LABELS = {
@@ -46,7 +46,7 @@ _APPROVALS_ANALYSIS_LABELS = {
     "weekly": "weekly approvals trend",
     "monthly": "monthly approvals trend",
 }
-_SKOOLS_LABELS = {"daily": "daily Skool", "monthly": "monthly Skool"}
+_SKOOLS_LABELS = {"monthly": "monthly Skool"}
 _GOLD_LABELS = {"monthly": "monthly gold"}
 
 
@@ -135,7 +135,7 @@ def _usage_approvalsanalysis() -> str:
 
 
 def _usage_skools() -> str:
-    return "Usage: `/skools [daily|monthly]` (default: daily)"
+    return "Usage: `/skools [monthly]` (default: monthly)"
 
 
 def _usage_gold() -> str:
@@ -184,7 +184,7 @@ def parse_command(command: str, text: str, channel_id: str) -> CommandResult:
             _APPROVALS_ANALYSIS_LABELS[report],
         )
     if cmd == "skools":
-        report = arg or "daily"
+        report = arg or "monthly"
         if report not in _SKOOLS_REPORTS:
             raise CommandError(_usage_skools())
         return CommandResult(

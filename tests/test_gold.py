@@ -12,9 +12,9 @@ def _gold():
     return mod
 
 
-def test_gold_defaults_are_monthly_v_y_block():
+def test_gold_defaults_are_monthly_q_t_block():
     gold = _gold()
-    assert gold.GOLD_RANGE == "V1:Y50"
+    assert gold.GOLD_RANGE == "Q1:T50"
     assert gold.GOLD_TITLE == "Monthly Gold Report"
     assert gold.GOLD_GID == 170384010
     assert gold.GOLD_CHANNEL_ID == "C0ATW4FSK0X"

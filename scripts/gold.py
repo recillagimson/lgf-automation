@@ -29,7 +29,7 @@ from app.services.slack import SlackUploadError, post_message, upload_png
 
 GOLD_SPREADSHEET_ID = "16YnE82TVn1I02-ipLzHkEgTtNoZEsMzvxlEHRmZmnyo"
 GOLD_GID = 170384010
-GOLD_RANGE = "V1:Y50"
+GOLD_RANGE = "Q1:T50"
 GOLD_TITLE = "Monthly Gold Report"
 GOLD_CHANNEL_ID = "C0ATW4FSK0X"
 GOLD_CHANNEL_IDS = ("C0ATW4FSK0X",)

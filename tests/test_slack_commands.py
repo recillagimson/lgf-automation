@@ -102,10 +102,10 @@ def test_parse_approvalsanalysis_default_and_periods():
     assert sc.parse_command("/approvalsanalysis", "monthly", "C7").inputs["report"] == "monthly"
 
 
-def test_parse_skools_default_and_periods():
+def test_parse_skools_default_and_monthly():
     r = sc.parse_command("/skools", "", "C8")
     assert r.workflow == "skools-ondemand.yml"
-    assert r.inputs == {"report": "daily", "channel": "C8"}
+    assert r.inputs == {"report": "monthly", "channel": "C8"}
     assert "skool" in r.report_label.lower()
     assert sc.parse_command("/skools", "monthly", "C8").inputs["report"] == "monthly"
 
@@ -128,8 +128,8 @@ def test_parse_bad_args_raise_usage():
         sc.parse_command("/salesanalysis", "daily", "C1")
     assert "weekly" in str(e2.value)  # /salesanalysis takes weekly|monthly, not daily
     with pytest.raises(sc.CommandError) as e3:
-        sc.parse_command("/skools", "yearly", "C1")
-    assert "daily" in str(e3.value)  # /skools takes daily|monthly
+        sc.parse_command("/skools", "daily", "C1")
+    assert "monthly" in str(e3.value)  # /skools is monthly-only (no Daily Skool block)
     with pytest.raises(sc.CommandError) as e4:
         sc.parse_command("/approvalsanalysis", "daily", "C1")
     assert "weekly" in str(e4.value)

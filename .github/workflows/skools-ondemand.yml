@@ -7,9 +7,8 @@ on:
         description: "Which Skool report to post"
         required: false
         type: choice
-        default: "daily"
+        default: "monthly"
         options:
-          - daily
           - monthly
       channel:
         description: "Slack channel ID to post to (default: SLACK_CHANNEL_ID)"
@@ -17,8 +16,8 @@ on:
         type: string
   # No schedule: this workflow exists for the Slack `/skools` command, which fires
   # it via the workflow_dispatch REST endpoint (through the Vercel listener). Same
-  # tab as the sales report (gid 170384010); the Skool blocks live in cols L:O
-  # (daily) and Q:T (monthly).
+  # tab as the sales report (gid 170384010); the Monthly Skool block lives in cols L:O
+  # (the new sheet has no Daily Skool block; Gold moved to Q:T).
 
 permissions:
   contents: read
@@ -76,13 +75,8 @@ jobs:
           ONLY_RANKED: "1"
           # Blue / dark-blue theme (Skool only; sales keeps the default dark_green).
           THEME: "dark_blue"
-          REPORT: ${{ inputs.report || 'daily' }}
         run: |
-          if [ "$REPORT" = "monthly" ]; then
-            RANGE="Q1:T50"; TITLE="Monthly Skool Report"
-          else
-            RANGE="L1:O50"; TITLE="Daily Skool Report"
-          fi
+          RANGE="L1:O50"; TITLE="Monthly Skool Report"
           uv run python scripts/snapshot.py \
             --spreadsheet-id "$SPREADSHEET_ID" \
             --gid "$GID" \

@@ -9,7 +9,7 @@ matching GitHub workflow → the report posts back in that channel (~1–2 min).
 /sales [daily|monthly]                              (default: daily)
 /salesanalysis [weekly|monthly]                     (default: weekly)
 /gold [monthly]                                     (default: monthly)
-/skools [daily|monthly]                             (default: daily)
+/skools [monthly]                                   (default: monthly)
 ```
 
 Nothing generates inside the listener — it only **dispatches the existing
@@ -42,7 +42,7 @@ name it → pick your workspace, then:
    | `/sales` | `https://<your-vercel-app>.vercel.app/api/slack` | `[daily\|monthly]` |
    | `/salesanalysis` | `https://<your-vercel-app>.vercel.app/api/slack` | `[weekly\|monthly]` |
    | `/gold` | `https://<your-vercel-app>.vercel.app/api/slack` | `[monthly]` |
-   | `/skools` | `https://<your-vercel-app>.vercel.app/api/slack` | `[daily\|monthly]` |
+   | `/skools` | `https://<your-vercel-app>.vercel.app/api/slack` | `[monthly]` |
    (You'll get the real Vercel URL in step 3 — paste a placeholder now and update after deploy.)
    `/approvalsanalysis` goes in the **same Slack app as `/approvals`** — no new signing secret needed.
    `/salesanalysis` and `/skools` can go in the **same Slack app as `/sales`**.
