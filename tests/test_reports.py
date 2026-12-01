@@ -94,9 +94,9 @@ def test_build_matrix_range_filters_and_sorts():
 
 
 def _lb_row(date_approved: str, client: str, amount: str, rep: str) -> list[str]:
-    """Build one APPS-shaped row (cols: date_approved=1, client=4, amount=8, rep=11)."""
-    r = [""] * 12
-    r[1], r[4], r[8], r[11] = date_approved, client, amount, rep
+    """Build one APPS-shaped row (cols: date_approved=1, client=4, amount=9, rep=12)."""
+    r = [""] * 13
+    r[1], r[4], r[9], r[12] = date_approved, client, amount, rep
     return r
 
 

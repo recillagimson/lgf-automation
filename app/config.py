@@ -55,7 +55,7 @@ class Settings(BaseSettings):
     # Passing the tab name lets fetch_values skip the extra gid->name metadata
     # round-trip. Blank it to fall back to gid resolution.
     approvals_sheet_name: str = Field(default="APPS", alias="APPROVALS_SHEET_NAME")
-    approvals_range: str = Field(default="A1:L", alias="APPROVALS_RANGE")
+    approvals_range: str = Field(default="A1:M", alias="APPROVALS_RANGE")
     # Channel the report is posted to (the bot must be a member). Falls
     # back to SLACK_CHANNEL_ID when unset.
     # Test-only channel C0BFN82DDLN. Leave unset in production.
@@ -68,9 +68,9 @@ class Settings(BaseSettings):
         default=None, alias="APPROVALS_SLACK_BOT_TOKEN"
     )
     report_tz: str = Field(default="America/New_York", alias="REPORT_TZ")
-    # 0-based column indices within the A1:L fetch, in the order:
-    # date_approved, client, bank, amount, invoice_sent, rep  (=> B,E,G,I,K,L)
-    approvals_cols: str = Field(default="1,4,6,8,10,11", alias="APPROVALS_COLS")
+    # 0-based column indices within the A1:M fetch, in the order:
+    # date_approved, client, bank, amount, invoice_sent, rep  (=> B,E,H,J,L,M)
+    approvals_cols: str = Field(default="1,4,7,9,11,12", alias="APPROVALS_COLS")
 
     def approvals_cols_map(self) -> dict[str, int]:
         keys = ("date_approved", "client", "bank", "amount", "invoice_sent", "rep")

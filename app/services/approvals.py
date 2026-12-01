@@ -14,17 +14,17 @@ from dataclasses import dataclass
 from datetime import date, datetime, timedelta
 from typing import Optional
 
-# 0-based column indices within an ``A1:L`` fetch of the APPS tab.
-# (B=Date Approved, D=Status, E=Client, G=Bank, I=Amount Approved For,
-#  K=Invoice Sent, L=Rep)
+# 0-based column indices within an ``A1:M`` fetch of the APPS tab.
+# (B=Date Approved, D=Status, E=Client, H=Bank, J=Amount Approved For,
+#  L=Invoice Sent, M=Rep)
 DEFAULT_COLS: dict[str, int] = {
     "date_approved": 1,
     "status": 3,
     "client": 4,
-    "bank": 6,
-    "amount": 8,
-    "invoice_sent": 10,
-    "rep": 11,
+    "bank": 7,
+    "amount": 9,
+    "invoice_sent": 11,
+    "rep": 12,
 }
 
 # Two-word headers carry a newline so the dark_green theme (white-space: pre-line)
