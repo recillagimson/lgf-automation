@@ -1,12 +1,11 @@
 """Shape Apptrack Raw rows into the daily / weekly / monthly affiliate reports.
 
 Same rule as the AFFILIATE APPROVALS TREND tab (gid 1230364393): sum J Amount
-Approved For by B Date Approved, only where F Affiliate Name is filled in. Unlike
-the tab, test deals are dropped.
+Approved For by B Date Approved, only where F Affiliate Name is filled in. Test
+deals count, as on the tab.
 """
 from __future__ import annotations
 
-import re
 from datetime import date
 
 from app.services.approvals import (
@@ -34,19 +33,14 @@ DAILY_HEADER = ["CLIENT", "AFFILIATE", "BANK", "REP", "INVOICE\nSENT", "AMOUNT"]
 # The tab starts here; earlier affiliate-tagged deals are not reported.
 PROGRAM_START = date(2026, 12, 1)
 
-_TEST_RE = re.compile(r"\btest\b", re.IGNORECASE)
-
 
 def affiliate_rows(values: list[list[str]]) -> list[list[str]]:
-    """Deals with an affiliate approved on or after ``PROGRAM_START``, minus rows
-    whose client or affiliate contains the word "test"."""
+    """Deals with an affiliate approved on or after ``PROGRAM_START``."""
     rows = []
     for row in values:
         affiliate = _cell(row, COLS["affiliate"])
         approved = parse_date(_cell(row, COLS["date_approved"]))
         if not affiliate or approved is None or approved < PROGRAM_START:
-            continue
-        if _TEST_RE.search(affiliate) or _TEST_RE.search(_cell(row, COLS["client"])):
             continue
         rows.append(row)
     return rows

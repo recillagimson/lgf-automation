@@ -7,9 +7,8 @@
 | Monthly | Bar chart, current month + 5 before | 1st of the month, 9:00 AM |
 
 Source: `Apptrack Raw` rows with an **Affiliate Name (F)**, summing **Amount
-Approved For (J)** by **Date Approved (B)**. Rows with the word "test" in the
-client or affiliate name, and deals approved before 12/1/2026 (the tab's start),
-are skipped. Charts start at the first period with a
+Approved For (J)** by **Date Approved (B)**. Deals approved before 12/1/2026 (the tab's start) are
+skipped. Test deals count until they are deleted from APPTRACK. Charts start at the first period with a
 deal. When there is nothing to show, a one-line notice posts instead.
 
 ## 1. Slack channel

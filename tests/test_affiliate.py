@@ -34,14 +34,9 @@ def _values():
     ]
 
 
-def test_filter_keeps_only_real_affiliate_rows():
+def test_filter_keeps_affiliate_rows_including_test_deals():
     rows = af.affiliate_rows(_values())
-    assert [r[af.COLS["client"]] for r in rows] == ["Client C"]
-
-
-def test_test_marker_is_a_whole_word():
-    rows = af.affiliate_rows([_row("12/1/26", "Jo Testa", "Contest Partners", "$1.00")])
-    assert len(rows) == 1
+    assert [r[af.COLS["client"]] for r in rows] == ["Client C", "Aff Test", "Aff Test"]
 
 
 def test_header_row_is_not_a_deal():
@@ -50,14 +45,14 @@ def test_header_row_is_not_a_deal():
 
 def test_daily_uses_approved_amount_not_requested():
     report = af.build_daily(_values(), TODAY)
-    assert (report.count, report.total) == (1, 18000.0)
+    assert (report.count, report.total) == (2, 30000.0)
     assert report.matrix[0] == ["DAILY AFFILIATE APPROVALS — 12/1/2026"]
     assert report.matrix[1] == af.DAILY_HEADER
     assert report.matrix[2] == [
         "Client C", "Aff One", "Chase", "Jose", "Invoice sent", "$18,000.0",
     ]
     assert report.matrix[-1][0] == "TOTAL AMOUNT APPROVED:"
-    assert report.matrix[-1][-1] == "$18,000.0"
+    assert report.matrix[-1][-1] == "$30,000.0"
 
 
 def test_daily_empty_day():
@@ -75,13 +70,13 @@ def test_weekly_trend_starts_at_first_week_and_keeps_later_zero_weeks():
     later = date(2026, 12, 22)
     values = _values() + [_row("12/22/26", "Client F", "Aff Two", "$5,000.00")]
     assert af.build_trend(values, "weekly", today=later) == [
-        ("WE 12.06", 18000.0), ("WE 12.13", 0.0), ("WE 12.20", 0.0), ("WE 12.27", 5000.0),
+        ("WE 12.06", 30000.0), ("WE 12.13", 18000.0), ("WE 12.20", 0.0), ("WE 12.27", 5000.0),
     ]
 
 
 def test_monthly_trend():
     assert af.build_trend(_values(), "monthly", today=TODAY) == [
-        ("Dec 2026", 18000.0),
+        ("Dec 2026", 48000.0),
     ]
 
 
