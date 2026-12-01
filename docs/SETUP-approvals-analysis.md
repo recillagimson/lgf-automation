@@ -69,7 +69,7 @@ exist on `main` before dispatch / cron-job.org will 204.
 ## Notes
 - **Look:** same renderer as Sales Analysis (`app/services/chart_renderer.py`).
 - **Data:** same formula as [APPROVALS ANALYSIS](https://docs.google.com/spreadsheets/d/16YnE82TVn1I02-ipLzHkEgTtNoZEsMzvxlEHRmZmnyo/edit?gid=1040888586):
-  sum **Apptrack Raw H** (Amount Approved For) where **B Date Approved** is
+  sum **Apptrack Raw J** (Amount Approved For) where **B Date Approved** is
   in the period. No status filter. Weekly = current Mon–Sun week plus the 5
   before it (`WE MM.DD`). Monthly = current month plus the 5 before it
   (`Apr 2026`), matching the sheet graphs.

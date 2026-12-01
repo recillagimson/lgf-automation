@@ -93,7 +93,7 @@ class Settings(BaseSettings):
 
     # --- Approvals Analysis charts (scripts/approvals_analysis.py) ----------
     # Same SUMPRODUCT as the KPI APPROVALS ANALYSIS tab, run on Apptrack Raw:
-    # Date Approved (B) + Amount Approved For (H), no status filter.
+    # Date Approved (B) + Amount Approved For (J), no status filter.
     # https://docs.google.com/spreadsheets/d/16YnE82TVn1I02-ipLzHkEgTtNoZEsMzvxlEHRmZmnyo/edit?gid=1040888586
     approvals_analysis_spreadsheet_id: str = Field(
         default="16YnE82TVn1I02-ipLzHkEgTtNoZEsMzvxlEHRmZmnyo",
@@ -106,7 +106,7 @@ class Settings(BaseSettings):
         default="Apptrack Raw", alias="APPROVALS_ANALYSIS_SHEET_NAME"
     )
     approvals_analysis_range: str = Field(
-        default="A1:H", alias="APPROVALS_ANALYSIS_RANGE"
+        default="A1:J", alias="APPROVALS_ANALYSIS_RANGE"
     )
     approvals_analysis_weekly_weeks: int = Field(
         default=6, alias="APPROVALS_ANALYSIS_WEEKLY_WEEKS"
@@ -114,6 +114,10 @@ class Settings(BaseSettings):
     approvals_analysis_monthly_months: int = Field(
         default=6, alias="APPROVALS_ANALYSIS_MONTHLY_MONTHS"
     )
+
+    # --- Affiliate reports (scripts/affiliate.py) --------------------------
+    # Same Apptrack Raw tab as above, through Rep (M).
+    affiliate_range: str = Field(default="A1:M", alias="AFFILIATE_RANGE")
 
     # --- Sales Analysis charts (scripts/sales_analysis.py) -----------------
     # Weekly + monthly bar charts re-rendered from the Analysis tab of the sales

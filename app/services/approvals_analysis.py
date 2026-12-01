@@ -3,12 +3,12 @@
 Mirrors the APPROVALS ANALYSIS tab SUMPRODUCT on the KPI workbook:
 
   =SUMPRODUCT(
-    IFERROR(VALUE('Apptrack Raw'!$H$2:$H),0)*
+    IFERROR(VALUE('Apptrack Raw'!$J$2:$J),0)*
     (INT('Apptrack Raw'!$B$2:$B)>=start)*
     (INT('Apptrack Raw'!$B$2:$B)<=end)
   )
 
-B = Date Approved, H = Amount Approved For. No status or client filter.
+B = Date Approved, J = Amount Approved For. No status or client filter.
 """
 from __future__ import annotations
 
@@ -22,10 +22,10 @@ _MONTH_ABBR = (
     "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
 )
 
-# 0-based indices within an A:H fetch of Apptrack Raw.
+# 0-based indices within an A:J fetch of Apptrack Raw.
 APPTRACK_RAW_COLS: dict[str, int] = {
     "date_approved": 1,  # B
-    "amount": 7,         # H Amount Approved For
+    "amount": 9,         # J Amount Approved For
 }
 
 

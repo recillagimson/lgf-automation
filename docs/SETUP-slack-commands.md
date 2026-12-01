@@ -10,6 +10,7 @@ matching GitHub workflow → the report posts back in that channel (~1–2 min).
 /salesanalysis [weekly|monthly]                     (default: weekly)
 /gold [monthly]                                     (default: monthly)
 /skools [monthly]                                   (default: monthly)
+/affiliate [daily|weekly|monthly]                   (default: daily)
 ```
 
 Nothing generates inside the listener — it only **dispatches the existing
@@ -43,8 +44,10 @@ name it → pick your workspace, then:
    | `/salesanalysis` | `https://<your-vercel-app>.vercel.app/api/slack` | `[weekly\|monthly]` |
    | `/gold` | `https://<your-vercel-app>.vercel.app/api/slack` | `[monthly]` |
    | `/skools` | `https://<your-vercel-app>.vercel.app/api/slack` | `[monthly]` |
+   | `/affiliate` | `https://<your-vercel-app>.vercel.app/api/slack` | `[daily\|weekly\|monthly]` |
    (You'll get the real Vercel URL in step 3 — paste a placeholder now and update after deploy.)
    `/approvalsanalysis` goes in the **same Slack app as `/approvals`** — no new signing secret needed.
+   `/affiliate` goes there too (see `SETUP-affiliate.md`).
    `/salesanalysis` and `/skools` can go in the **same Slack app as `/sales`**.
    `/gold` goes in the **Gold app** [`A0C11GQ6ESE`](https://api.slack.com/apps/A0C11GQ6ESE).
 2. **Basic Information → App Credentials → Signing Secret** → copy it.

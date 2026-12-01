@@ -376,3 +376,18 @@ def test_handle_rejects_when_no_secrets_configured():
     )
     assert resp.status == 200
     assert "signature" in resp.body["text"].lower()
+
+
+@pytest.mark.parametrize("text,report", [
+    ("", "daily"), ("daily", "daily"), ("Weekly", "weekly"), ("monthly", "monthly"),
+])
+def test_parse_affiliate(text, report):
+    result = sc.parse_command("/affiliate", text, "C1")
+    assert result.workflow == "affiliate.yml"
+    assert result.inputs == {"report": report, "channel": "C1"}
+    assert report in result.report_label
+
+
+def test_parse_affiliate_rejects_unknown_report():
+    with pytest.raises(sc.CommandError, match="/affiliate"):
+        sc.parse_command("/affiliate", "yearly", "C1")

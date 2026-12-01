@@ -1,6 +1,6 @@
 """Bucket Apptrack Raw rows with the APPROVALS ANALYSIS SUMPRODUCT.
 
-Sum H Amount Approved For where B Date Approved is in the period.
+Sum J Amount Approved For where B Date Approved is in the period.
 No status or client filter — same as the KPI tab formula.
 """
 from datetime import date
@@ -16,7 +16,7 @@ COLS = aa.APPTRACK_RAW_COLS
 
 
 def _row(*, approved: str, amount: str) -> list[str]:
-    row = [""] * 8
+    row = [""] * 10
     row[COLS["date_approved"]] = approved
     row[COLS["amount"]] = amount
     return row
@@ -60,7 +60,7 @@ def test_weekly_sumproduct_includes_every_row_with_date_approved():
 
 def test_weekly_counts_rows_regardless_of_status():
     """SUMPRODUCT does not filter Status — a denied $5,000 still counts."""
-    row = [""] * 8
+    row = [""] * 10
     row[COLS["date_approved"]] = "8/5/2026"
     row[3] = "Denied from that card"
     row[COLS["amount"]] = "$5,000.00"

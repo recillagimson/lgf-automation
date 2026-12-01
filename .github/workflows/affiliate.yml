@@ -1,0 +1,80 @@
+name: Affiliate Approvals Report
+
+on:
+  workflow_dispatch:
+    inputs:
+      report:
+        description: "Which affiliate report to post"
+        required: false
+        type: choice
+        default: "daily"
+        options:
+          - daily
+          - weekly
+          - monthly
+      channel:
+        description: "Slack channel ID to post to (default: AFFILIATE_CHANNEL_ID)"
+        required: false
+        type: string
+      date:
+        description: "Report as of M/D/YYYY (default: today ET)"
+        required: false
+        type: string
+  # No in-workflow schedule. cron-job.org and the Slack `/affiliate` command both
+  # call the workflow_dispatch REST endpoint. See docs/SETUP-affiliate.md.
+
+permissions:
+  contents: read
+
+jobs:
+  affiliate:
+    name: Affiliate Approvals Report
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+          cache-dependency-glob: "uv.lock"
+
+      - name: Set up Python
+        run: uv python install 3.11
+
+      - name: Install dependencies
+        run: uv sync --no-dev
+
+      - name: Install Playwright Chromium (with system deps)
+        run: |
+          # GitHub's ubuntu-24.04 runner ships a Google Chrome apt repo that
+          # intermittently returns "Hash Sum mismatch", making the apt-get update
+          # inside `--with-deps` fail with exit 100. We use Playwright's bundled
+          # Chromium (not Google Chrome), so drop that repo, then install with a
+          # few retries to ride out transient apt mirror hiccups.
+          sudo rm -f /etc/apt/sources.list.d/*google* 2>/dev/null || true
+          for attempt in 1 2 3; do
+            uv run playwright install --with-deps chromium && exit 0
+            echo "::warning::playwright install attempt $attempt failed; retrying in 15s"
+            sleep 15
+          done
+          echo "::error::playwright install failed after 3 attempts"
+          exit 1
+
+      - name: Write Google service-account credentials
+        env:
+          GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
+        run: |
+          printf '%s' "$GOOGLE_SERVICE_ACCOUNT_JSON" > "$RUNNER_TEMP/sa.json"
+          echo "GOOGLE_APPLICATION_CREDENTIALS=$RUNNER_TEMP/sa.json" >> "$GITHUB_ENV"
+
+      - name: Run affiliate report
+        env:
+          SLACK_BOT_TOKEN: ${{ secrets.APPROVALS_SLACK_BOT_TOKEN || secrets.SLACK_BOT_TOKEN }}
+          # /affiliate passes the channel it was run in. No fallback to the sales
+          # channel: a missing AFFILIATE_CHANNEL_ID fails the run instead.
+          SLACK_CHANNEL_ID: ${{ inputs.channel || secrets.AFFILIATE_CHANNEL_ID }}
+          KIND: ${{ inputs.report || 'daily' }}
+          REPORT_DATE: ${{ inputs.date }}
+        run: uv run python scripts/affiliate.py --output slack

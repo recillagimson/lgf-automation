@@ -30,6 +30,7 @@ _SALES_REPORTS = ("daily", "monthly")
 _SALES_ANALYSIS_REPORTS = ("weekly", "monthly")
 _SKOOLS_REPORTS = ("monthly",)
 _GOLD_REPORTS = ("monthly",)
+_AFFILIATE_REPORTS = ("daily", "weekly", "monthly")
 
 _APPROVALS_LABELS = {
     "today": "today's approvals",
@@ -48,6 +49,11 @@ _APPROVALS_ANALYSIS_LABELS = {
 }
 _SKOOLS_LABELS = {"monthly": "monthly Skool"}
 _GOLD_LABELS = {"monthly": "monthly gold"}
+_AFFILIATE_LABELS = {
+    "daily": "daily affiliate approvals",
+    "weekly": "weekly affiliate approvals",
+    "monthly": "monthly affiliate approvals",
+}
 
 
 class CommandError(ValueError):
@@ -142,6 +148,10 @@ def _usage_gold() -> str:
     return "Usage: `/gold [monthly]` (default: monthly)"
 
 
+def _usage_affiliate() -> str:
+    return "Usage: `/affiliate [daily|weekly|monthly]` (default: daily)"
+
+
 def parse_command(command: str, text: str, channel_id: str) -> CommandResult:
     """Map a slash command + its first arg to the workflow to dispatch.
 
@@ -197,9 +207,16 @@ def parse_command(command: str, text: str, channel_id: str) -> CommandResult:
         return CommandResult(
             "gold-ondemand.yml", {"report": report, "channel": channel_id}, _GOLD_LABELS[report]
         )
+    if cmd == "affiliate":
+        report = arg or "daily"
+        if report not in _AFFILIATE_REPORTS:
+            raise CommandError(_usage_affiliate())
+        return CommandResult(
+            "affiliate.yml", {"report": report, "channel": channel_id}, _AFFILIATE_LABELS[report]
+        )
     raise CommandError(
         f"Unknown command `/{cmd}`. Try `/approvals`, `/sales`, `/salesanalysis`, "
-        f"`/approvalsanalysis`, `/skools`, or `/gold`."
+        f"`/approvalsanalysis`, `/skools`, `/gold`, or `/affiliate`."
     )
 
 
