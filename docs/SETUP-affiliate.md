@@ -8,7 +8,8 @@
 
 Source: `Apptrack Raw` rows with an **Affiliate Name (F)**, summing **Amount
 Approved For (J)** by **Date Approved (B)**. Rows with the word "test" in the
-client or affiliate name are skipped. Charts start at the first period with a
+client or affiliate name, and deals approved before 12/1/2026 (the tab's start),
+are skipped. Charts start at the first period with a
 deal. When there is nothing to show, a one-line notice posts instead.
 
 ## 1. Slack channel

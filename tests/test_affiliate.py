@@ -36,7 +36,7 @@ def _values():
 
 def test_filter_keeps_only_real_affiliate_rows():
     rows = af.affiliate_rows(_values())
-    assert [r[af.COLS["client"]] for r in rows] == ["Client A", "Client B", "Client C"]
+    assert [r[af.COLS["client"]] for r in rows] == ["Client C"]
 
 
 def test_test_marker_is_a_whole_word():
@@ -64,15 +64,24 @@ def test_daily_empty_day():
     assert af.build_daily(_values(), date(2026, 12, 2)).count == 0
 
 
-def test_weekly_trend_spans_month_boundary_and_trims_leading_zeros():
-    assert af.build_trend(_values(), "weekly", today=TODAY) == [
-        ("WE 11.22", 12000.0), ("WE 11.29", 0.0), ("WE 12.06", 49500.0),
+def test_deals_before_program_start_are_ignored():
+    assert af.build_daily(_values(), date(2026, 11, 30)).count == 0
+    november = [r for r in _values() if r[1].startswith("11/")]
+    assert af.build_trend(november, "weekly", today=TODAY) == []
+    assert af.build_trend(november, "monthly", today=TODAY) == []
+
+
+def test_weekly_trend_starts_at_first_week_and_keeps_later_zero_weeks():
+    later = date(2026, 12, 22)
+    values = _values() + [_row("12/22/26", "Client F", "Aff Two", "$5,000.00")]
+    assert af.build_trend(values, "weekly", today=later) == [
+        ("WE 12.06", 18000.0), ("WE 12.13", 0.0), ("WE 12.20", 0.0), ("WE 12.27", 5000.0),
     ]
 
 
 def test_monthly_trend():
     assert af.build_trend(_values(), "monthly", today=TODAY) == [
-        ("Nov 2026", 43500.0), ("Dec 2026", 18000.0),
+        ("Dec 2026", 18000.0),
     ]
 
 
