@@ -12,6 +12,7 @@ from app.services.approvals import (
     ApprovalsReport,
     _cell,
     format_date_us,
+    format_paid,
     parse_amount,
     parse_date,
 )
@@ -20,6 +21,7 @@ from app.services.approvals_analysis import build_approvals_analysis_series
 # 0-based indices within an A:M fetch of Apptrack Raw.
 COLS: dict[str, int] = {
     "date_approved": 1,   # B
+    "date_paid": 2,       # C
     "client": 4,          # E
     "affiliate": 5,       # F
     "bank": 7,            # H
@@ -28,7 +30,15 @@ COLS: dict[str, int] = {
     "rep": 12,            # M
 }
 
-DAILY_HEADER = ["CLIENT", "AFFILIATE", "BANK", "REP", "INVOICE\nSENT", "AMOUNT"]
+DAILY_HEADER = [
+    "CLIENT",
+    "AFFILIATE",
+    "BANK",
+    "REP",
+    "DATE\nPAID",
+    "INVOICE\nSENT",
+    "AMOUNT",
+]
 
 # The tab starts here; earlier affiliate-tagged deals are not reported.
 PROGRAM_START = date(2026, 12, 1)
@@ -62,12 +72,13 @@ def build_daily(values: list[list[str]], day: date) -> ApprovalsReport:
                 _cell(row, COLS["affiliate"]),
                 _cell(row, COLS["bank"]),
                 _cell(row, COLS["rep"]),
+                format_paid(_cell(row, COLS["date_paid"])),
                 _cell(row, COLS["invoice_sent"]),
                 f"${amount:,.1f}",
             ]
         )
-    matrix.append(["TOTAL APPROVED:", "", "", "", "", str(count)])
-    matrix.append(["TOTAL AMOUNT APPROVED:", "", "", "", "", f"${total:,.1f}"])
+    matrix.append(["TOTAL APPROVED:", "", "", "", "", "", str(count)])
+    matrix.append(["TOTAL AMOUNT APPROVED:", "", "", "", "", "", f"${total:,.1f}"])
     return ApprovalsReport(
         matrix=matrix, count=count, total=total, start_date=day, end_date=day
     )

@@ -15,10 +15,11 @@ from datetime import date, datetime, timedelta
 from typing import Optional
 
 # 0-based column indices within an ``A1:M`` fetch of the APPS tab.
-# (B=Date Approved, D=Status, E=Client, H=Bank, J=Amount Approved For,
-#  L=Invoice Sent, M=Rep)
+# (B=Date Approved, C=Date Paid, D=Status, E=Client, H=Bank,
+#  J=Amount Approved For, L=Invoice Sent, M=Rep)
 DEFAULT_COLS: dict[str, int] = {
     "date_approved": 1,
+    "date_paid": 2,
     "status": 3,
     "client": 4,
     "bank": 7,
@@ -29,7 +30,15 @@ DEFAULT_COLS: dict[str, int] = {
 
 # Two-word headers carry a newline so the dark_green theme (white-space: pre-line)
 # breaks them onto a second line.
-HEADER = ["CLIENT", "BANK", "REP", "DATE\nAPPROVED", "INVOICE\nSENT", "AMOUNT"]
+HEADER = [
+    "CLIENT",
+    "BANK",
+    "REP",
+    "DATE\nAPPROVED",
+    "DATE\nPAID",
+    "INVOICE\nSENT",
+    "AMOUNT",
+]
 
 # The WEEKLY report is a per-REP leaderboard instead of the per-approval list:
 # each rep's deal count (QTY) and total amount, ranked by amount.
@@ -80,6 +89,12 @@ def parse_amount(text: str) -> float:
     except ValueError:
         return 0.0
     return -value if negative else value
+
+
+def format_paid(text: str) -> str:
+    """Date Paid as M/D/YY like Date Approved; blank or free text passes through."""
+    paid = parse_date(text)
+    return format_date_short(paid) if paid else text
 
 
 def format_date_us(value: date) -> str:
@@ -226,7 +241,7 @@ def build_report_matrix(
     ``end_date=None`` (or equal to ``start_date``) yields a single-day report,
     byte-identical to the original daily report (a single date can't reorder).
     """
-    cols = cols or DEFAULT_COLS
+    cols = {**DEFAULT_COLS, **(cols or {})}
     lo = start_date
     hi = start_date if end_date is None else end_date
     if hi < lo:
@@ -257,15 +272,16 @@ def build_report_matrix(
                 _cell(row, cols["bank"]).replace(" ", "\n"),  # break multi-word banks
                 _cell(row, cols["rep"]),
                 format_date_short(approved),  # normalized M/D/YY
+                format_paid(_cell(row, cols["date_paid"])),
                 _cell(row, cols["invoice_sent"]),
                 f"${amount_val:,.1f}",  # rounded to 1 decimal
             ]
         )
 
     count = len(matched)
-    matrix.append(["TOTAL APPROVED:", "", "", "", "", str(count)])
+    matrix.append(["TOTAL APPROVED:", "", "", "", "", "", str(count)])
     matrix.append(
-        ["TOTAL AMOUNT APPROVED:", "", "", "", "", f"${total:,.1f}"]
+        ["TOTAL AMOUNT APPROVED:", "", "", "", "", "", f"${total:,.1f}"]
     )
 
     return ApprovalsReport(
