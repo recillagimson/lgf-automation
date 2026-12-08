@@ -31,22 +31,19 @@ def test_build_matrix_filters_to_target_date():
     assert report.total == 23000.0
     assert report.matrix[0] == ["APPROVALS REPORT — 6/15/2026"]
     assert report.matrix[1] == approvals_service.HEADER
-    # First data row: client, bank, rep, date approved, date paid, invoice sent, amount
-    assert report.matrix[2] == [
-        "Jason Delegado", "Chase", "Bikram", "6/15/26", "", "", "$11,000.0",
-    ]
+    # First data row: client, bank, rep, date approved, invoice sent, amount
+    assert report.matrix[2] == ["Jason Delegado", "Chase", "Bikram", "6/15/26", "", "$11,000.0"]
     assert report.matrix[3][0] == "Salvador Mexicano"
-    assert report.matrix[3][4] == "6/16/26"  # Date Paid (C), normalized
     # Totals strip
-    assert report.matrix[-2] == ["TOTAL APPROVED:", "", "", "", "", "", "2"]
-    assert report.matrix[-1] == ["TOTAL AMOUNT APPROVED:", "", "", "", "", "", "$23,000.0"]
+    assert report.matrix[-2] == ["TOTAL APPROVED:", "", "", "", "", "2"]
+    assert report.matrix[-1] == ["TOTAL AMOUNT APPROVED:", "", "", "", "", "$23,000.0"]
 
 
 def test_build_matrix_no_rows_for_other_day():
     report = approvals_service.build_report_matrix(_rows(), date(2000, 1, 1))
     assert report.count == 0
     assert report.total == 0.0
-    assert report.matrix[-1] == ["TOTAL AMOUNT APPROVED:", "", "", "", "", "", "$0.0"]
+    assert report.matrix[-1] == ["TOTAL AMOUNT APPROVED:", "", "", "", "", "$0.0"]
 
 
 def test_parse_date_tolerates_year_widths():
@@ -69,8 +66,8 @@ def test_build_matrix_malformed_amount_counts_but_totals_zero():
     report = approvals_service.build_report_matrix(rows, date(2026, 6, 20))
     assert report.count == 1
     assert report.total == 0.0
-    assert report.matrix[2][-1] == "$0.0"  # unparseable amount -> $0.0 (last col)
-    assert report.matrix[-1] == ["TOTAL AMOUNT APPROVED:", "", "", "", "", "", "$0.0"]
+    assert report.matrix[2][5] == "$0.0"  # unparseable amount -> $0.0 (last col)
+    assert report.matrix[-1] == ["TOTAL AMOUNT APPROVED:", "", "", "", "", "$0.0"]
 
 
 def test_build_matrix_range_filters_and_sorts():
@@ -89,8 +86,8 @@ def test_build_matrix_range_filters_and_sorts():
         "Salvador Mexicano",
     ]
     assert report.matrix[2][3] == "6/10/26"  # normalized date-approved cell
-    assert report.matrix[-2] == ["TOTAL APPROVED:", "", "", "", "", "", "3"]
-    assert report.matrix[-1] == ["TOTAL AMOUNT APPROVED:", "", "", "", "", "", "$28,000.0"]
+    assert report.matrix[-2] == ["TOTAL APPROVED:", "", "", "", "", "3"]
+    assert report.matrix[-1] == ["TOTAL AMOUNT APPROVED:", "", "", "", "", "$28,000.0"]
 
 
 # --- Unit tests: weekly REP leaderboard --------------------------------------
@@ -280,8 +277,8 @@ def test_paginate_matrix_splits_and_totals_on_last_page():
     # Page 2: title (part 2/2) + header + last data row + the two totals rows.
     assert pages[1][0][0].endswith("(part 2/2)")
     assert pages[1][2][0] == "Salvador Mexicano"
-    assert pages[1][-2] == ["TOTAL APPROVED:", "", "", "", "", "", "3"]
-    assert pages[1][-1] == ["TOTAL AMOUNT APPROVED:", "", "", "", "", "", "$28,000.0"]
+    assert pages[1][-2] == ["TOTAL APPROVED:", "", "", "", "", "3"]
+    assert pages[1][-1] == ["TOTAL AMOUNT APPROVED:", "", "", "", "", "$28,000.0"]
 
 
 def test_upload_pngs_posts_one_message_with_many_files(monkeypatch: pytest.MonkeyPatch):

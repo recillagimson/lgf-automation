@@ -14,11 +14,9 @@ HEADER = [
 ]
 
 
-def _row(
-    approved, client, affiliate, approved_amt, requested="", bank="Chase", rep="Jose", paid=""
-):
+def _row(approved, client, affiliate, approved_amt, requested="", bank="Chase", rep="Jose"):
     return [
-        "", approved, paid, "Approved and Paid", client, affiliate, "5", bank,
+        "", approved, "", "Approved and Paid", client, affiliate, "5", bank,
         requested, approved_amt, "", "Invoice sent", rep,
     ]
 
@@ -28,10 +26,7 @@ def _values():
         HEADER,
         _row("11/19/26", "Client A", "Aff One", "$12,000.00"),
         _row("11/30/26", "Client B", "Aff Two", "$31,500.00"),
-        _row(
-            "12/1/26", "Client C", "Aff One", "$18,000.00",
-            requested="$15,000.00", paid="12/3/2026",
-        ),
+        _row("12/1/26", "Client C", "Aff One", "$18,000.00", requested="$15,000.00"),
         _row("12/1/26", "Client D", "", "$99,000.00"),          # not an affiliate deal
         _row("12/1/26", "Client E", "   ", "$99,000.00"),       # blank affiliate
         _row("12/1/26", "Aff Test", "Partner Test", "$12,000.00"),
@@ -54,9 +49,8 @@ def test_daily_uses_approved_amount_not_requested():
     assert report.matrix[0] == ["DAILY AFFILIATE APPROVALS — 12/1/2026"]
     assert report.matrix[1] == af.DAILY_HEADER
     assert report.matrix[2] == [
-        "Client C", "Aff One", "Chase", "Jose", "12/3/26", "Invoice sent", "$18,000.0",
+        "Client C", "Aff One", "Chase", "Jose", "Invoice sent", "$18,000.0",
     ]
-    assert report.matrix[3][4] == ""  # no Date Paid yet
     assert report.matrix[-1][0] == "TOTAL AMOUNT APPROVED:"
     assert report.matrix[-1][-1] == "$30,000.0"
 
