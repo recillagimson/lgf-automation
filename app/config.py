@@ -71,6 +71,9 @@ class Settings(BaseSettings):
     # 0-based column indices within the A1:M fetch, in the order:
     # date_approved, client, bank, amount, invoice_sent, rep  (=> B,E,H,J,L,M)
     approvals_cols: str = Field(default="1,4,7,9,11,12", alias="APPROVALS_COLS")
+    # Affiliate Name (F). Deals with one are left out of the approvals reports;
+    # they post to the affiliate channel instead (scripts/affiliate.py).
+    approvals_affiliate_col: int = Field(default=5, alias="APPROVALS_AFFILIATE_COL")
 
     def approvals_cols_map(self) -> dict[str, int]:
         keys = ("date_approved", "client", "bank", "amount", "invoice_sent", "rep")
@@ -89,7 +92,7 @@ class Settings(BaseSettings):
                 "(date_approved,client,bank,amount,invoice_sent,rep); "
                 f"got {len(parts)} in {self.approvals_cols!r}"
             )
-        return dict(zip(keys, parts))
+        return {**dict(zip(keys, parts)), "affiliate": self.approvals_affiliate_col}
 
     # --- Approvals Analysis charts (scripts/approvals_analysis.py) ----------
     # Same SUMPRODUCT as the KPI APPROVALS ANALYSIS tab, run on Apptrack Raw:

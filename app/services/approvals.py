@@ -15,12 +15,13 @@ from datetime import date, datetime, timedelta
 from typing import Optional
 
 # 0-based column indices within an ``A1:M`` fetch of the APPS tab.
-# (B=Date Approved, D=Status, E=Client, H=Bank, J=Amount Approved For,
-#  L=Invoice Sent, M=Rep)
+# (B=Date Approved, D=Status, E=Client, F=Affiliate Name, H=Bank,
+#  J=Amount Approved For, L=Invoice Sent, M=Rep)
 DEFAULT_COLS: dict[str, int] = {
     "date_approved": 1,
     "status": 3,
     "client": 4,
+    "affiliate": 5,
     "bank": 7,
     "amount": 9,
     "invoice_sent": 11,
@@ -212,6 +213,12 @@ def paginate_matrix(
     return pages
 
 
+def _is_affiliate_deal(row: list, cols: dict[str, int]) -> bool:
+    """Deals with an Affiliate Name go to the affiliate reports, not these."""
+    idx = cols.get("affiliate")
+    return idx is not None and bool(_cell(row, idx))
+
+
 def build_report_matrix(
     values: list[list[str]],
     start_date: date,
@@ -219,8 +226,8 @@ def build_report_matrix(
     cols: Optional[dict[str, int]] = None,
     title: Optional[str] = None,
 ) -> ApprovalsReport:
-    """Filter APPS rows to approvals within ``[start_date, end_date]`` (inclusive)
-    and shape the renderer-ready matrix: title row, header row, data rows sorted
+    """Filter APPS rows to approvals within ``[start_date, end_date]`` (inclusive),
+    leaving out deals with an Affiliate Name, and shape the renderer-ready matrix: title row, header row, data rows sorted
     by approval date, then two totals rows.
 
     ``end_date=None`` (or equal to ``start_date``) yields a single-day report,
@@ -238,6 +245,8 @@ def build_report_matrix(
         if approved is None or not (lo <= approved <= hi):
             continue
         if not _cell(row, cols["client"]):  # skip blank/placeholder rows
+            continue
+        if _is_affiliate_deal(row, cols):
             continue
         matched.append((row, approved))
 
@@ -290,7 +299,7 @@ def build_rep_leaderboard(
     classifies it as a totals row).
 
     The matched set matches :func:`build_report_matrix` exactly (Date-Approved in
-    the window AND a non-blank Client cell), so the leaderboard's grand totals
+    the window, a non-blank Client cell, no Affiliate Name), so the leaderboard's grand totals
     equal the per-approval report's for the same window. A blank Rep is grouped
     under ``"UNASSIGNED"``.
     """
@@ -309,6 +318,8 @@ def build_rep_leaderboard(
         if approved is None or not (lo <= approved <= hi):
             continue
         if not _cell(row, cols["client"]):  # skip blank/placeholder rows
+            continue
+        if _is_affiliate_deal(row, cols):
             continue
         rep = _cell(row, cols["rep"]) or "UNASSIGNED"
         amount = parse_amount(_cell(row, cols["amount"]))

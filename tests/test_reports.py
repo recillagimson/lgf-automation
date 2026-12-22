@@ -310,6 +310,34 @@ def test_upload_pngs_posts_one_message_with_many_files(monkeypatch: pytest.Monke
     ]
 
 
+def _with_affiliate(rows: list[list[str]], client: str, name: str) -> list[list[str]]:
+    out = [list(r) for r in rows]
+    for r in out:
+        if len(r) > 4 and r[4] == client:
+            r[5] = name
+    return out
+
+
+def test_report_and_leaderboard_leave_out_affiliate_deals():
+    rows = _rows()
+    target = date(2026, 6, 15)
+    full = approvals_service.build_report_matrix(rows, target)
+    client = full.matrix[2][0]
+    tagged = _with_affiliate(rows, client, "Eric Crutchfield")
+
+    report = approvals_service.build_report_matrix(tagged, target)
+    assert report.count == full.count - 1
+    assert client not in [r[0] for r in report.matrix[2:-2]]
+
+    board = approvals_service.build_rep_leaderboard(tagged, target, target)
+    assert board.count == report.count
+    assert board.total == report.total
+
+
+def test_approvals_cols_map_includes_affiliate_column():
+    assert get_settings().approvals_cols_map()["affiliate"] == 5
+
+
 def test_approvals_cols_map_validates_length_and_ints():
     s = get_settings()
     s.approvals_cols = "1,4,6"  # too few

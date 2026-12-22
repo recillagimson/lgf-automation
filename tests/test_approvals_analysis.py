@@ -121,3 +121,31 @@ def test_all_zero_series_returns_empty():
 def test_invalid_kind_raises():
     with pytest.raises(ValueError):
         aa.build_approvals_analysis_series([], "quarterly", today=TODAY, cols=COLS)
+
+
+def _affiliate_row(*, approved: str, amount: str) -> list[str]:
+    row = _row(approved=approved, amount=amount)
+    row[COLS["affiliate"]] = "Eric Crutchfield"
+    return row
+
+
+def test_weekly_trend_rows_drop_every_affiliate_deal():
+    plain = _row(approved="11/18/2026", amount="$100.00")
+    old_affiliate = _affiliate_row(approved="11/18/2026", amount="$900.00")
+    new_affiliate = _affiliate_row(approved="12/8/2026", amount="$800.00")
+
+    assert aa.trend_rows([plain, old_affiliate, new_affiliate], "weekly") == [plain]
+
+
+def test_monthly_trend_rows_drop_affiliate_deals_from_december_2026():
+    plain = _row(approved="12/8/2026", amount="$100.00")
+    nov_affiliate = _affiliate_row(approved="11/30/2026", amount="$900.00")
+    dec_affiliate = _affiliate_row(approved="12/1/2026", amount="$800.00")
+
+    rows = aa.trend_rows([plain, nov_affiliate, dec_affiliate], "monthly")
+
+    assert rows == [plain, nov_affiliate]
+    series = aa.build_approvals_analysis_series(
+        rows, "monthly", today=date(2026, 12, 23), cols=COLS
+    )
+    assert series[-2:] == [("Nov 2026", 900.0), ("Dec 2026", 100.0)]

@@ -126,6 +126,7 @@ Drop your Google service-account JSON at `secrets/service-account.json` — the 
 | `APPROVALS_SPREADSHEET_ID` / `APPROVALS_GID` / `APPROVALS_RANGE` | APPTRACK 3.0 source (defaults baked in) |
 | `REPORT_TZ`                      | TZ for "today" on `/reports/approvals` (default `America/New_York`) |
 | `APPROVALS_COLS`                 | 0-based column indices `date_approved,client,bank,amount,invoice_sent,rep` |
+| `APPROVALS_AFFILIATE_COL`        | 0-based Affiliate Name column (default 5 = F); deals with one are left out of the approvals reports |
 
 ## Google service-account setup
 
