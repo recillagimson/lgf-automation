@@ -26,10 +26,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from app.config import get_settings
-from app.services.approvals_analysis import (
-    build_approvals_analysis_series,
-    trend_rows,
-)
+from app.services.approvals_analysis import build_approvals_analysis_series
 from app.services.chart_data import gate_allows
 from app.services.chart_renderer import render_bar_chart
 from app.services.screenshot import ScreenshotError, snapshot_html
@@ -113,7 +110,7 @@ async def _run(args: argparse.Namespace) -> int:
     images: list[tuple[bytes, str, str]] = []  # (png, filename, kind)
     for kind in kinds:
         series = build_approvals_analysis_series(
-            trend_rows(values, kind),
+            values,
             kind,
             today=today,
             weekly_weeks=settings.approvals_analysis_weekly_weeks,
